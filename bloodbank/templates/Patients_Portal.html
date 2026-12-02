@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load widget_tweaks %}
+{% load static %}
+<head>
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet">
+  <link href="{% static 'css/main.css' %}" rel="stylesheet" media="all">
+</head>
+<div class="page-wrapper bg-gra-03 p-t-45 p-b-50">
+  <div class="wrapper wrapper--w790">
+    <div style="margin-left: 70px;" class="card card-5">
+      <div class="card-heading"><h2 class="title">MAKE BLOOD REQUEST</h2></div>
+      <div class="card-body">
+        {% if messages %}
+          {% for m in messages %}
+            <div class="alert alert-{% if m.tags == "error" %}danger{% else %}{{ m.tags }}{% endif %}" role="alert">{{ m }}</div>
+          {% endfor %}
+        {% endif %}
+        <form method="POST" autocomplete="off" novalidate>
+          {% csrf_token %}
+          {{ request_form.non_field_errors }}
+
+          <div class="form-row">
+            <div class="name">Patient Name</div>
+            <div class="value"><div class="input-group">
+              {% render_field request_form.patient_name|attr:'required:true' class="input--style-5" %}
+              {{ request_form.patient_name.errors }}
+            </div></div>
+          </div>
+          <div class="form-row">
+            <div class="name">Hospital</div>
+            <div class="value"><div class="input-group">
+              {% render_field request_form.hospital|attr:'required:true' class="input--style-5" %}
+              {{ request_form.hospital.errors }}
+            </div></div>
+          </div>
+          <div class="form-row">
+            <div class="name">Reason (category)</div>
+            <div class="value"><div class="input-group">
+              {% render_field request_form.reason class="input--style-5" %}
+              {{ request_form.reason.errors }}
+            </div></div>
+          </div>
+          <div class="form-row">
+            <div class="name">Blood Group</div>
+            <div class="value"><div class="input-group">
+              {% render_field request_form.bloodgroup|attr:'required:true' class="input--style-5" %}
+              {{ request_form.bloodgroup.errors }}
+            </div></div>
+          </div>
+          <div class="form-row">
+            <div class="name">Priority</div>
+            <div class="value"><div class="input-group">
+              {% render_field request_form.priority class="input--style-5" %}
+              {{ request_form.priority.errors }}
+            </div></div>
+          </div>
+          <div class="form-row">
+            <div class="name">Unit (in ml)</div>
+            <div class="value"><div class="input-group">
+              {% render_field request_form.unit|attr:'required:true'|attr:'min:100' class="input--style-5" %}
+              {{ request_form.unit.errors }}
+            </div></div>
+          </div>
+          <div><button class="btn btn--radius-2 btn-danger" type="submit">REQUEST</button></div>
+        </form>
+        <br>
+        <small class="text-muted">The patient name is stored on the ledger only as an anonymous hash. Medical details are never recorded.</small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}

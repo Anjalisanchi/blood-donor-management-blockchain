@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5" style="max-width: 420px;">
+  <h3>Login</h3>
+  {% for m in messages %}
+    <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %}">{{ m }}</div>
+  {% endfor %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-danger" type="submit">Login</button>
+    <a class="btn btn-link" href="{% url 'signup' %}">Create account</a>
+  </form>
+</div>
+{% endblock content %}

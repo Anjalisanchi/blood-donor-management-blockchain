@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+
+  {% for m in messages %}
+    <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %}">{{ m }}</div>
+  {% endfor %}
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Blood Bank Dashboard</h3>
+    <a href="{% url 'ledger_explorer' %}"
+       class="badge badge-{% if stats.valid %}success{% else %}danger{% endif %} p-2">
+      Ledger: {% if stats.valid %}VERIFIED{% else %}TAMPERED{% endif %} &middot; {{ stats.blocks }} blocks
+    </a>
+  </div>
+
+  {% if low_groups %}
+    <div class="alert alert-warning">
+      <strong>Low stock:</strong> {{ low_groups|join:", " }}. Consider organising a donation drive.
+    </div>
+  {% endif %}
+
+  <div class="row">
+    {% for row in inventory %}
+      <div class="col-6 col-md-3 mb-3">
+        <div class="card bg-light {% if row.low %}border-danger{% endif %}">
+          <div class="card-body text-center">
+            <h2>{{ row.group }} <i class="fas fa-tint {% if row.low %}text-danger{% endif %}"></i></h2>
+            <div><strong>{{ row.volume_ml }}</strong> ml</div>
+            <small class="text-muted">{{ row.units }} unit{{ row.units|pluralize }}</small>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="card mb-4"><div class="card-body">
+    <canvas id="stockChart" height="90"></canvas>
+  </div></div>
+  {{ chart_data|json_script:"chart-data" }}
+
+  <h5>Pending blood requests <small class="text-muted">(emergencies first)</small></h5>
+  <table class="table table-sm table-bordered">
+    <thead class="thead-light"><tr>
+      <th>Priority</th><th>Hospital</th><th>Group</th><th>ml</th><th>Reason</th><th style="width:34%">Action</th>
+    </tr></thead>
+    <tbody>
+    {% for r in pending_requests %}
+      <tr>
+        <td><span class="badge badge-{% if r.priority == 'Emergency' %}danger{% elif r.priority == 'Urgent' %}warning{% else %}secondary{% endif %}">{{ r.priority }}</span></td>
+        <td>{{ r.hospital }}</td><td>{{ r.blood_group }}</td><td>{{ r.volume_ml }}</td><td>{{ r.reason }}</td>
+        <td>
+          <form method="post" action="{% url 'admin_action' %}" class="form-inline">
+            {% csrf_token %}
+            <input type="hidden" name="ref" value="{{ r.request_id }}">
+            <label class="mr-2 small"><input type="checkbox" name="allow_compatible" {% if r.priority == 'Emergency' %}checked{% endif %}> allow compatible groups</label>
+            <button name="action" value="approve_request" class="btn btn-success btn-sm mr-1">Approve</button>
+            <button name="action" value="reject_request" class="btn btn-outline-danger btn-sm">Reject</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="text-center text-muted">No pending requests</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h5 class="mt-4">Pending donations</h5>
+  <table class="table table-sm table-bordered">
+    <thead class="thead-light"><tr><th>Ref</th><th>Group</th><th>ml</th><th>Requested</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for d in pending_donations %}
+      <tr>
+        <td>{{ d.donation_id }}</td><td>{{ d.blood_group }}</td><td>{{ d.volume_ml }}</td>
+        <td>{{ d.requested_at|slice:":16" }}</td>
+        <td>
+          <form method="post" action="{% url 'admin_action' %}" class="form-inline">
+            {% csrf_token %}
+            <input type="hidden" name="ref" value="{{ d.donation_id }}">
+            <button name="action" value="approve_donation" class="btn btn-success btn-sm mr-1">Approve</button>
+            <button name="action" value="reject_donation" class="btn btn-outline-danger btn-sm">Reject</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="text-center text-muted">No pending donations</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h5 class="mt-4">Units expiring within 7 days</h5>
+  <table class="table table-sm table-bordered mb-5">
+    <thead class="thead-light"><tr><th>Unit</th><th>Group</th><th>ml</th><th>Expires</th></tr></thead>
+    <tbody>
+    {% for u in expiring %}
+      <tr><td>{{ u.unit_id }}</td><td>{{ u.blood_group }}</td><td>{{ u.volume_ml }}</td><td>{{ u.expires_at|slice:":10" }}</td></tr>
+    {% empty %}
+      <tr><td colspan="4" class="text-center text-muted">Nothing expiring soon</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  (function () {
+    var d = JSON.parse(document.getElementById('chart-data').textContent);
+    new Chart(document.getElementById('stockChart'), {
+      type: 'bar',
+      data: { labels: d.labels,
+              datasets: [{ label: 'Available stock (ml)', data: d.values, backgroundColor: '#c0392b' }] },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+  })();
+</script>
+{% endblock content %}

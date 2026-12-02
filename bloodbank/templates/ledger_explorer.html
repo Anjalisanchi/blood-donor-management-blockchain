@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h3>Blockchain Ledger Explorer</h3>
+
+  <div class="alert alert-{% if valid %}success{% else %}danger{% endif %}">
+    <strong>{% if valid %}Ledger verified{% else %}INTEGRITY FAILURE{% endif %}</strong> &mdash; {{ validation_message }}
+  </div>
+
+  <div class="row text-center mb-3">
+    <div class="col"><div class="card"><div class="card-body"><h4>{{ stats.blocks }}</h4><small>Blocks</small></div></div></div>
+    <div class="col"><div class="card"><div class="card-body"><h4>{{ stats.transactions }}</h4><small>Transactions</small></div></div></div>
+    <div class="col"><div class="card"><div class="card-body"><h4>{{ stats.donations_approved }}</h4><small>Donations approved</small></div></div></div>
+    <div class="col"><div class="card"><div class="card-body"><h4>{{ stats.units_issued }}</h4><small>Units issued</small></div></div></div>
+  </div>
+
+  <form method="get" class="form-inline mb-3">
+    <input class="form-control mr-2" name="unit_id" value="{{ unit_id }}" placeholder="Trace a unit, e.g. UNIT-AB12CD34EF">
+    <button class="btn btn-primary">Trace</button>
+  </form>
+
+  {% if trail is not None %}
+    <div class="card mb-4"><div class="card-body">
+      <h5>Provenance of {{ unit_id }}</h5>
+      {% if trail %}
+        <ol>
+          {% for e in trail %}
+            <li><strong>{{ e.event }}</strong> in block #{{ e.block }} at {{ e.time }}</li>
+          {% endfor %}
+        </ol>
+        <details><summary>Raw records</summary><pre>{{ trail_json }}</pre></details>
+      {% else %}
+        <p class="text-muted mb-0">No records found for that unit.</p>
+      {% endif %}
+    </div></div>
+  {% endif %}
+
+  <table class="table table-sm table-bordered">
+    <thead class="thead-light"><tr>
+      <th>#</th><th>Time (UTC)</th><th>Txs</th><th>Nonce</th><th>Hash</th><th>Prev</th><th>Merkle root</th>
+    </tr></thead>
+    <tbody>
+    {% for b in blocks %}
+      <tr>
+        <td>{{ b.index }}</td><td>{{ b.timestamp|slice:":19" }}</td>
+        <td>{{ b.transactions|length }}</td><td>{{ b.nonce }}</td>
+        <td><code>{{ b.current_hash|slice:":12" }}&hellip;</code></td>
+        <td><code>{{ b.previous_hash|slice:":12" }}&hellip;</code></td>
+        <td><code>{{ b.merkle_root|slice:":12" }}&hellip;</code></td>
+      </tr>
+      <tr><td colspan="7" class="p-0 border-0">
+        <details class="px-3 py-1"><summary class="small text-muted">View transactions</summary><pre class="small mb-1">{{ b.pretty }}</pre></details>
+      </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="text-muted small">Showing the newest 50 blocks.</p>
+</div>
+{% endblock content %}

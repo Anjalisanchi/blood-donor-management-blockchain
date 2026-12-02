@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+
+  {% for m in messages %}
+    <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %}">{{ m }}</div>
+  {% endfor %}
+
+  <div class="jumbotron py-4">
+    <h2><i class="fas fa-tint text-danger"></i> Blood Donor Management System</h2>
+    <p class="lead mb-2">Every donation and blood request is recorded on a tamper-evident, hash-linked ledger.</p>
+    <span class="badge badge-{% if stats.valid %}success{% else %}danger{% endif %} p-2">
+      Ledger {% if stats.valid %}verified{% else %}TAMPERED{% endif %} &middot; {{ stats.blocks }} blocks &middot; {{ stats.units_issued }} units issued
+    </span>
+    <div class="mt-3">
+      {% if user.is_authenticated %}
+        <a class="btn btn-danger mr-2" href="{% url 'donate_blood' %}">Donate blood</a>
+        <a class="btn btn-outline-danger mr-2" href="{% url 'make_request' %}">Request blood</a>
+        {% if user.is_staff %}<a class="btn btn-dark" href="{% url 'admin_dashboard' %}">Admin dashboard</a>{% endif %}
+      {% else %}
+        <a class="btn btn-danger mr-2" href="{% url 'signup' %}">Create an account</a>
+        <a class="btn btn-outline-secondary" href="{% url 'login' %}">Login</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <h5>Available stock</h5>
+  <div class="row">
+    {% for row in inventory %}
+      <div class="col-6 col-md-3 mb-3">
+        <div class="card bg-light {% if row.low %}border-danger{% endif %}">
+          <div class="card-body text-center">
+            <h3>{{ row.group }} <i class="fas fa-tint {% if row.low %}text-danger{% endif %}"></i></h3>
+            <strong>{{ row.volume_ml }}</strong> ml
+            <div><small class="text-muted">{{ row.units }} unit{{ row.units|pluralize }}</small></div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock content %}

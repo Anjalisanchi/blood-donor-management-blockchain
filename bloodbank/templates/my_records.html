@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h3>My records</h3>
+  <p class="text-muted">Only you can see this page. On the public ledger you appear only as an anonymous hash.</p>
+
+  <div class="alert alert-{% if valid %}success{% else %}danger{% endif %}">
+    <strong>{% if valid %}Ledger verified{% else %}INTEGRITY FAILURE{% endif %}</strong> &mdash; {{ validation_message }}.
+    The block number beside each record shows where it is permanently recorded.
+  </div>
+
+  <h5>My donations</h5>
+  <table class="table table-sm table-bordered">
+    <thead class="thead-light"><tr>
+      <th>Ref</th><th>Group</th><th>ml</th><th>Status</th><th>Unit</th><th>Block</th>
+    </tr></thead>
+    <tbody>
+    {% for d in records.donations %}
+      <tr>
+        <td>{{ d.donation_id }}</td><td>{{ d.blood_group }}</td><td>{{ d.volume_ml }}</td>
+        <td><span class="badge badge-{% if d.status == 'APPROVED' %}success{% elif d.status == 'REJECTED' %}danger{% else %}secondary{% endif %}">{{ d.status }}</span></td>
+        <td>{% if d.unit_id %}{{ d.unit_id }} <small class="text-muted">({{ d.unit_status|lower }}, expires {{ d.expires_at|slice:":10" }})</small>{% else %}-{% endif %}</td>
+        <td>#{{ d.block }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="text-center text-muted">You have not made any donations yet</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h5 class="mt-4">My blood requests</h5>
+  <table class="table table-sm table-bordered mb-5">
+    <thead class="thead-light"><tr>
+      <th>Ref</th><th>Hospital</th><th>Group</th><th>ml</th><th>Priority</th><th>Status</th><th>Units issued</th><th>Block</th>
+    </tr></thead>
+    <tbody>
+    {% for r in records.requests %}
+      <tr>
+        <td>{{ r.request_id }}</td><td>{{ r.hospital }}</td><td>{{ r.blood_group }}</td><td>{{ r.volume_ml }}</td>
+        <td>{{ r.priority }}</td>
+        <td><span class="badge badge-{% if r.status == 'APPROVED' %}success{% elif r.status == 'REJECTED' %}danger{% else %}secondary{% endif %}">{{ r.status }}</span></td>
+        <td>{% if r.units %}{{ r.units|join:", " }}{% else %}-{% endif %}</td>
+        <td>#{{ r.block }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="8" class="text-center text-muted">You have not made any requests yet</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock content %}

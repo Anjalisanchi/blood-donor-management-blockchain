@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load widget_tweaks %}
+{% load static %}
+<head>
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet">
+  <link href="{% static 'css/main.css' %}" rel="stylesheet" media="all">
+</head>
+<div class="page-wrapper bg-gra-03 p-t-45 p-b-50">
+  <div class="wrapper wrapper--w790">
+    <div style="margin-left: 70px;" class="card card-5">
+      <div class="card-heading"><h2 class="title">DONATE BLOOD</h2></div>
+      <div class="card-body">
+        {% if messages %}
+          {% for m in messages %}
+            <div class="alert alert-{% if m.tags == "error" %}danger{% else %}{{ m.tags }}{% endif %}" role="alert">{{ m }}</div>
+          {% endfor %}
+        {% endif %}
+        <form method="POST" autocomplete="off" novalidate>
+          {% csrf_token %}
+          {{ donation_form.non_field_errors }}
+
+          <div class="form-row">
+            <div class="name">Blood Group</div>
+            <div class="value"><div class="input-group">
+              {% render_field donation_form.bloodgroup|attr:'required:true' class="input--style-5" %}
+              {{ donation_form.bloodgroup.errors }}
+            </div></div>
+          </div>
+          <div class="form-row">
+            <div class="name">Unit (in ml)</div>
+            <div class="value"><div class="input-group">
+              {% render_field donation_form.unit|attr:'required:true'|attr:'min:200'|attr:'max:600' class="input--style-5" %}
+              {{ donation_form.unit.errors }}
+            </div></div>
+          </div>
+          <div class="form-row">
+            <div class="name">Disease (if any)</div>
+            <div class="value"><div class="input-group">
+              {% render_field donation_form.disease|attr:'required:true' class="input--style-5" %}
+              {{ donation_form.disease.errors }}
+            </div></div>
+          </div>
+          <div class="form-row">
+            <div class="name">Age</div>
+            <div class="value"><div class="input-group">
+              {% render_field donation_form.age|attr:'required:true'|attr:'min:18'|attr:'max:65' class="input--style-5" %}
+              {{ donation_form.age.errors }}
+            </div></div>
+          </div>
+          <div><button class="btn btn--radius-2 btn-danger" type="submit">DONATE</button></div>
+        </form>
+        <br>
+        <small class="text-muted">Your identity is stored on the ledger only as an anonymous hash. Your age and health answers are checked but never saved on it.</small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}
