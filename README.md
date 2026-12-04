@@ -2,6 +2,28 @@
 
 Django website backed by a hash-linked, proof-of-work ledger (single-node, permissioned).
 
+## Screenshots
+| Home | Dashboard |
+|---|---|
+| ![Home](screenshots/home.png) | ![Dashboard](screenshots/dashboard.png) |
+
+| Ledger explorer | My Records |
+|---|---|
+| ![Ledger](screenshots/ledger.png) | ![My Records](screenshots/my-records.png) |
+
+**Tamper detection:** editing one saved record turns the ledger status red.
+
+![Tamper alert](screenshots/tamper.png)
+
+## Who can use it
+| Role | What they can do |
+|---|---|
+| Visitor | See public stock levels and whether the ledger is intact |
+| Donor / patient (registered user) | Submit a donation, request blood, view their own records |
+| Blood bank admin (staff) | Approve or reject donations and requests, use the dashboard and ledger |
+
+This is a prototype that runs locally. Create an admin with `python manage.py createsuperuser` and load demo data with `python manage.py seed_demo`.
+
 ## Run
     python -m venv venv
     venv\Scripts\activate

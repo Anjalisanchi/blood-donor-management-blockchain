@@ -10,7 +10,7 @@
     <h2><i class="fas fa-tint text-danger"></i> Blood Donor Management System</h2>
     <p class="lead mb-2">Every donation and blood request is recorded on a tamper-evident, hash-linked ledger.</p>
     <span class="badge badge-{% if stats.valid %}success{% else %}danger{% endif %} p-2">
-      Ledger {% if stats.valid %}verified{% else %}TAMPERED{% endif %} &middot; {{ stats.blocks }} blocks &middot; {{ stats.units_issued }} units issued
+      Ledger {% if stats.valid %}verified{% else %}TAMPERED{% endif %} &middot; {{ stats.blocks }} blocks &middot; {{ stats.units_issued }} unit{{ stats.units_issued|pluralize }} issued
     </span>
     <div class="mt-3">
       {% if user.is_authenticated %}
